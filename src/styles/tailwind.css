@@ -1,0 +1,146 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Primary Colors */
+    --color-primary: #2D4A6B; /* Deep trustworthy blue */
+    --color-primary-foreground: #FFFFFF; /* white */
+    
+    /* Secondary Colors */
+    --color-secondary: #8B7355; /* Warm earth tone */
+    --color-secondary-foreground: #FFFFFF; /* white */
+    
+    /* Accent Colors */
+    --color-accent: #C7A882; /* Gentle gold */
+    --color-accent-foreground: #1A2332; /* Rich dark blue-gray */
+    
+    /* Background Colors */
+    --color-background: #FAFBFC; /* Soft off-white */
+    --color-foreground: #1A2332; /* Rich dark blue-gray */
+    
+    /* Surface Colors */
+    --color-card: #F5F7FA; /* Subtle gray-blue */
+    --color-card-foreground: #1A2332; /* Rich dark blue-gray */
+    --color-popover: #FFFFFF; /* white */
+    --color-popover-foreground: #1A2332; /* Rich dark blue-gray */
+    
+    /* Muted Colors */
+    --color-muted: #F5F7FA; /* Subtle gray-blue */
+    --color-muted-foreground: #64748B; /* Medium gray-blue */
+    
+    /* Border & Input */
+    --color-border: #E2E8F0; /* Light gray-blue */
+    --color-input: #E2E8F0; /* Light gray-blue */
+    --color-ring: #2D4A6B; /* Deep trustworthy blue */
+    
+    /* Status Colors */
+    --color-success: #059669; /* Calming green */
+    --color-success-foreground: #FFFFFF; /* white */
+    --color-warning: #D97706; /* Warm amber */
+    --color-warning-foreground: #FFFFFF; /* white */
+    --color-error: #DC2626; /* Clear red */
+    --color-error-foreground: #FFFFFF; /* white */
+    --color-destructive: #DC2626; /* Clear red */
+    --color-destructive-foreground: #FFFFFF; /* white */
+    
+    /* Radius */
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --color-primary: #4A6FA5; /* Lighter blue for dark mode */
+    --color-primary-foreground: #FFFFFF; /* white */
+    
+    --color-secondary: #A89176; /* Lighter earth tone */
+    --color-secondary-foreground: #FFFFFF; /* white */
+    
+    --color-accent: #D4B896; /* Lighter gold */
+    --color-accent-foreground: #0A0A0A; /* Near black */
+    
+    --color-background: #0A0A0A; /* Near black */
+    --color-foreground: #F5F7FA; /* Subtle gray-blue */
+    
+    --color-card: #1A1A1A; /* Dark gray */
+    --color-card-foreground: #F5F7FA; /* Subtle gray-blue */
+    --color-popover: #1A1A1A; /* Dark gray */
+    --color-popover-foreground: #F5F7FA; /* Subtle gray-blue */
+    
+    --color-muted: #1A1A1A; /* Dark gray */
+    --color-muted-foreground: #94A3B8; /* Light gray-blue */
+    
+    --color-border: #2D3748; /* Dark border */
+    --color-input: #2D3748; /* Dark border */
+    --color-ring: #4A6FA5; /* Lighter blue */
+    
+    --color-success: #10B981; /* Brighter green */
+    --color-success-foreground: #FFFFFF; /* white */
+    --color-warning: #F59E0B; /* Brighter amber */
+    --color-warning-foreground: #FFFFFF; /* white */
+    --color-error: #EF4444; /* Brighter red */
+    --color-error-foreground: #FFFFFF; /* white */
+    --color-destructive: #EF4444; /* Brighter red */
+    --color-destructive-foreground: #FFFFFF; /* white */
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  
+  code, pre {
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+  }
+  
+  small, .caption {
+    font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  
+  .breathing-animation {
+    animation: breathe 4s ease-in-out infinite;
+  }
+  
+  @keyframes breathe {
+    0%, 100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.02);
+    }
+  }
+  
+  .soft-shadow {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  }
+  
+  .gentle-elevation {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.04);
+  }
+  
+  .backdrop-blur-gentle {
+    backdrop-filter: blur(8px);
+  }
+}
