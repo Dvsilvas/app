@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;500&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&display=swap');
@@ -9,84 +10,59 @@
 
 @layer base {
   :root {
-    /* Primary Colors */
-    --color-primary: #2D4A6B; /* Deep trustworthy blue */
-    --color-primary-foreground: #FFFFFF; /* white */
+    /* Lumiveta Theme - Clean Gold on Midnight Navy */
     
-    /* Secondary Colors */
-    --color-secondary: #8B7355; /* Warm earth tone */
-    --color-secondary-foreground: #FFFFFF; /* white */
+    /* Primary - Gold */
+    --color-primary: #FFD700; /* Gold */
+    --color-primary-foreground: #0A0E1A; /* Midnight Navy */
     
-    /* Accent Colors */
-    --color-accent: #C7A882; /* Gentle gold */
-    --color-accent-foreground: #1A2332; /* Rich dark blue-gray */
+    /* Secondary - Warm Gold */
+    --color-secondary: #DAA520; /* Goldenrod */
+    --color-secondary-foreground: #0A0E1A; /* Midnight Navy */
     
-    /* Background Colors */
-    --color-background: #FAFBFC; /* Soft off-white */
-    --color-foreground: #1A2332; /* Rich dark blue-gray */
+    /* Accent - Bright Gold */
+    --color-accent: #FFD700; /* Gold */
+    --color-accent-foreground: #0A0E1A; /* Midnight Navy */
+    
+    /* Background - Midnight Navy */
+    --color-background: #0A0E1A; /* Midnight Navy */
+    --color-foreground: #F8FAFC; /* Off-white */
     
     /* Surface Colors */
-    --color-card: #F5F7FA; /* Subtle gray-blue */
-    --color-card-foreground: #1A2332; /* Rich dark blue-gray */
-    --color-popover: #FFFFFF; /* white */
-    --color-popover-foreground: #1A2332; /* Rich dark blue-gray */
+    --color-card: rgba(255, 255, 255, 0.05); /* Glassmorphism card */
+    --color-card-foreground: #F8FAFC; /* Off-white */
+    --color-popover: rgba(20, 28, 46, 0.95); /* Dark navy popover */
+    --color-popover-foreground: #F8FAFC; /* Off-white */
     
     /* Muted Colors */
-    --color-muted: #F5F7FA; /* Subtle gray-blue */
-    --color-muted-foreground: #64748B; /* Medium gray-blue */
-    
-    /* Border & Input */
-    --color-border: #E2E8F0; /* Light gray-blue */
-    --color-input: #E2E8F0; /* Light gray-blue */
-    --color-ring: #2D4A6B; /* Deep trustworthy blue */
-    
-    /* Status Colors */
-    --color-success: #059669; /* Calming green */
-    --color-success-foreground: #FFFFFF; /* white */
-    --color-warning: #D97706; /* Warm amber */
-    --color-warning-foreground: #FFFFFF; /* white */
-    --color-error: #DC2626; /* Clear red */
-    --color-error-foreground: #FFFFFF; /* white */
-    --color-destructive: #DC2626; /* Clear red */
-    --color-destructive-foreground: #FFFFFF; /* white */
-    
-    /* Radius */
-    --radius: 0.5rem;
-  }
-
-  .dark {
-    --color-primary: #4A6FA5; /* Lighter blue for dark mode */
-    --color-primary-foreground: #FFFFFF; /* white */
-    
-    --color-secondary: #A89176; /* Lighter earth tone */
-    --color-secondary-foreground: #FFFFFF; /* white */
-    
-    --color-accent: #D4B896; /* Lighter gold */
-    --color-accent-foreground: #0A0A0A; /* Near black */
-    
-    --color-background: #0A0A0A; /* Near black */
-    --color-foreground: #F5F7FA; /* Subtle gray-blue */
-    
-    --color-card: #1A1A1A; /* Dark gray */
-    --color-card-foreground: #F5F7FA; /* Subtle gray-blue */
-    --color-popover: #1A1A1A; /* Dark gray */
-    --color-popover-foreground: #F5F7FA; /* Subtle gray-blue */
-    
-    --color-muted: #1A1A1A; /* Dark gray */
+    --color-muted: rgba(255, 255, 255, 0.08); /* Subtle glass */
     --color-muted-foreground: #94A3B8; /* Light gray-blue */
     
-    --color-border: #2D3748; /* Dark border */
-    --color-input: #2D3748; /* Dark border */
-    --color-ring: #4A6FA5; /* Lighter blue */
+    /* Border & Input */
+    --color-border: rgba(255, 215, 0, 0.2); /* Gold border */
+    --color-input: rgba(255, 255, 255, 0.1); /* Glass input */
+    --color-ring: #FFD700; /* Gold ring */
     
-    --color-success: #10B981; /* Brighter green */
-    --color-success-foreground: #FFFFFF; /* white */
-    --color-warning: #F59E0B; /* Brighter amber */
-    --color-warning-foreground: #FFFFFF; /* white */
-    --color-error: #EF4444; /* Brighter red */
-    --color-error-foreground: #FFFFFF; /* white */
-    --color-destructive: #EF4444; /* Brighter red */
-    --color-destructive-foreground: #FFFFFF; /* white */
+    /* Status Colors */
+    --color-success: #10B981; /* Emerald green */
+    --color-success-foreground: #FFFFFF;
+    --color-warning: #FFD700; /* Gold warning */
+    --color-warning-foreground: #0A0E1A;
+    --color-error: #EF4444; /* Red */
+    --color-error-foreground: #FFFFFF;
+    --color-destructive: #EF4444;
+    --color-destructive-foreground: #FFFFFF;
+    
+    /* Custom Lumiveta Colors */
+    --color-gold: #FFD700;
+    --color-gold-light: #FFE55C;
+    --color-gold-dark: #DAA520;
+    --color-navy: #0A0E1A;
+    --color-navy-light: #141C2E;
+    --color-navy-dark: #050812;
+    
+    /* Radius */
+    --radius: 0.75rem;
   }
 }
 
