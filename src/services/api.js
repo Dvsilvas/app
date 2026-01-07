@@ -3,7 +3,7 @@
  * Handles all backend communication
  */
 
-const API_BASE = import.meta.env.VITE_BACKEND_URL || 'https://yourenot8175back.builtwithrocket.new';
+const API_BASE = import.meta.env.VITE_BACKEND_URL || import.meta.env.REACT_APP_BACKEND_URL || '/api';
 
 class ApiService {
   constructor() {
