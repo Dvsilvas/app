@@ -2,232 +2,392 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../../components/Header';
 import CrisisOverlay from '../../components/CrisisOverlay';
-import ReflectionInput from './components/ReflectionInput';
-import DailyReflectionCard from './components/DailyReflectionCard';
-import UsageIndicator from './components/UsageIndicator';
-import RecentReflections from './components/RecentReflections';
-import QuickActions from './components/QuickActions';
-import PremiumFeatures from './components/PremiumFeatures';
-import { generateReflectionResponse, detectCrisis } from '../../services/reflectionService';
+import Icon from '../../components/AppIcon';
+import Button from '../../components/ui/Button';
+import { useAuth } from '../../context/AuthContext';
+import api from '../../services/api';
 
 const MainDashboard = () => {
   const navigate = useNavigate();
+  const { user, isPremium, refreshUser } = useAuth();
   const [showCrisisOverlay, setShowCrisisOverlay] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState(null);
+  const [userInput, setUserInput] = useState('');
+  const [recentReflections, setRecentReflections] = useState([]);
+  const [settings, setSettings] = useState({});
+  const [showLimitWarning, setShowLimitWarning] = useState(false);
 
-  const mockUser = {
-    id: 1,
-    name: "Sarah Johnson",
-    email: "sarah.johnson@email.com",
-    subscriptionStatus: "premium",
-    subscriptionEndDate: "2025-06-12",
-    dailyUsageCount: 0,
-    maxDailyUsage: 1,
-  };
+  useEffect(() => {
+    loadData();
+  }, []);
 
-  const mockTodayReflection = {
-    id: 1,
-    date: new Date()?.toISOString(),
-    verse: {
-      text: "Cast all your anxiety on him because he cares for you.",
-      reference: "1 Peter 5:7"
-    },
-    story: "When Peter wrote this letter, he was addressing believers facing persecution and hardship. He reminded them that God's care is personal and constant. Just as a shepherd watches over each sheep, God watches over you with tender concern. Your worries matter to Him, and He invites you to release them into His capable hands.",
-    encouragement: "You don't have to carry your burdens alone. God sees your struggles with work stress and anxiety about the future. He's not distant or unconcerned—He's intimately aware of every detail that weighs on your heart. When you feel overwhelmed, remember that His strength is available to you. Take a moment to breathe deeply and acknowledge His presence with you right now.",
-    tips: [
-      "Start each morning with a 5-minute prayer, specifically naming your worries and releasing them to God",
-      "Create a 'worry journal' where you write down anxieties and revisit them later to see how God has worked",
-      "Practice the 4-7-8 breathing technique when anxiety rises: breathe in for 4 counts, hold for 7, exhale for 8",
-      "Set boundaries at work by establishing clear start and end times for your workday",
-      "Connect with a trusted friend or counselor to talk through your concerns"
-    ],
-    isSaved: false
-  };
-
-  const mockRecentReflections = [
-    {
-      id: 2,
-      title: "Finding Peace in Uncertainty",
-      date: "2025-12-11",
-      preview: "When facing difficult decisions, remember that God's wisdom is available to guide you through every choice...",
-      verse: {
-        reference: "James 1:5"
-      },
-      isSaved: true,
-      hasTips: true
-    },
-    {
-      id: 3,
-      title: "Overcoming Fear and Doubt",
-      date: "2025-12-10",
-      preview: "Fear is a natural human emotion, but it doesn't have to control your life. God's perfect love casts out all fear...",
-      verse: {
-        reference: "1 John 4:18"
-      },
-      isSaved: true,
-      hasTips: true
-    },
-    {
-      id: 4,
-      title: "Strength in Weakness",
-      date: "2025-12-09",
-      preview: "Your struggles don't define your worth. In fact, God's power is made perfect in your weakness...",
-      verse: {
-        reference: "2 Corinthians 12:9"
-      },
-      isSaved: false,
-      hasTips: true
+  const loadData = async () => {
+    try {
+      const [historyData, settingsData] = await Promise.all([
+        api.getReflectionHistory(5, 0),
+        api.getPublicSettings()
+      ]);
+      setRecentReflections(historyData.reflections || []);
+      setSettings(settingsData);
+    } catch (err) {
+      console.error('Error loading data:', err);
     }
-  ];
+  };
 
-  const handleReflectionSubmit = async (input) => {
-    // Check for crisis keywords first (immediate response)
-    if (detectCrisis(input)) {
+  // Check for crisis keywords
+  const detectCrisis = (text) => {
+    const crisisKeywords = [
+      'suicide', 'kill myself', 'end my life', 'want to die', 'self-harm',
+      'hurt myself', 'cutting', 'overdose', 'no reason to live', 'better off dead',
+      'suicidal', 'harm myself', 'ending it all', '988', '911'
+    ];
+    return crisisKeywords.some(keyword => text?.toLowerCase()?.includes(keyword));
+  };
+
+  const handleReflectionSubmit = async (e) => {
+    e.preventDefault();
+    
+    if (!userInput.trim()) return;
+
+    // Check for crisis keywords first
+    if (detectCrisis(userInput)) {
       setShowCrisisOverlay(true);
       return;
+    }
+
+    // Check usage limit
+    const usage = user?.usage;
+    if (usage && usage.remaining <= 0) {
+      setError('Daily limit reached. Upgrade to Premium for 20 daily reflections!');
+      return;
+    }
+
+    // Show warning if low on usage
+    if (usage && usage.remaining === 1 && !isPremium) {
+      setShowLimitWarning(true);
     }
 
     setIsSubmitting(true);
     setError(null);
 
     try {
-      // Generate AI-powered reflection response
-      const isPremium = mockUser?.subscriptionStatus === 'premium';
-      const reflectionData = await generateReflectionResponse(input, isPremium);
+      const reflectionData = await api.generateReflection(userInput);
 
-      // Check if AI detected a crisis situation
-      if (reflectionData?.isCrisis) {
+      if (reflectionData.is_crisis) {
         setShowCrisisOverlay(true);
         setIsSubmitting(false);
         return;
       }
 
-      // Navigate to reflection response page with AI-generated data
-      navigate('/reflection-response', { 
-        state: { 
-          reflectionData 
-        } 
+      // Refresh user to update usage
+      await refreshUser();
+
+      // Navigate to response page
+      navigate('/reflection-response', {
+        state: { reflectionData }
       });
     } catch (err) {
       console.error('Error generating reflection:', err);
-      // Show the specific error message from the service
-      setError(err?.message || 'Unable to generate reflection response. Please check your internet connection and try again.');
+      if (err.message?.includes('Daily limit')) {
+        setError('Daily limit reached. Upgrade to Premium for more reflections!');
+      } else {
+        setError(err.message || 'Unable to generate reflection. Please try again.');
+      }
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleListen = (reflection) => {
-    console.log('Playing audio for reflection:', reflection?.id);
-  };
-
-  const handleSave = (reflection) => {
-    console.log('Saving reflection:', reflection?.id);
-  };
-
-  const handleLogout = () => {
-    navigate('/login');
-  };
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
-  const isPremium = mockUser?.subscriptionStatus === 'premium';
-  const remainingReflections = mockUser?.maxDailyUsage - mockUser?.dailyUsageCount;
+  const usage = user?.usage || { used: 0, limit: 3, remaining: 3 };
+  const firstName = user?.name?.split(' ')?.[0] || 'Friend';
 
   return (
     <div className="min-h-screen bg-background">
-      <Header user={mockUser} onLogout={handleLogout} />
-      <CrisisOverlay 
-        isVisible={showCrisisOverlay} 
-        onClose={() => setShowCrisisOverlay(false)} 
+      <Header />
+      <CrisisOverlay
+        isVisible={showCrisisOverlay}
+        onClose={() => setShowCrisisOverlay(false)}
       />
-      
+
       <main className="container mx-auto px-4 pt-24 pb-16">
-        <div className="max-w-7xl mx-auto">
+        <div className="max-w-6xl mx-auto">
+          {/* Welcome Section */}
           <div className="mb-8">
             <h1 className="font-heading font-bold text-3xl lg:text-4xl text-foreground mb-2">
-              Welcome back, {mockUser?.name?.split(' ')?.[0]}
+              Welcome back, <span className="text-gold-gradient">{firstName}</span>
             </h1>
             <p className="text-muted-foreground">
               Share your heart and receive biblical guidance for today's journey
             </p>
           </div>
 
-          {error && (
-            <div className="mb-6 p-4 bg-destructive/10 border border-destructive/20 rounded-lg">
-              <div className="flex items-start gap-3">
-                <svg className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-                </svg>
+          {/* Low Light Warning */}
+          {showLimitWarning && !isPremium && (
+            <div className="mb-6 p-4 glass border border-warning/30 rounded-xl">
+              <div className="flex items-center gap-3">
+                <Icon name="AlertTriangle" size={20} color="#FFD700" />
                 <div className="flex-1">
-                  <p className="text-sm text-destructive mb-2">{error}</p>
-                  {error?.includes('quota exceeded') && (
-                    <a 
-                      href="https://platform.openai.com/account/billing" 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="text-sm text-primary hover:underline inline-flex items-center gap-1"
+                  <p className="text-sm text-foreground">
+                    <strong>Low on light!</strong> You have {usage.remaining} reflection remaining today.
+                  </p>
+                </div>
+                <Button 
+                  variant="default" 
+                  size="sm"
+                  onClick={() => navigate('/subscription-plans')}
+                >
+                  Upgrade
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Error Message */}
+          {error && (
+            <div className="mb-6 p-4 bg-error/10 border border-error/20 rounded-lg">
+              <div className="flex items-start gap-3">
+                <Icon name="AlertCircle" size={20} color="#EF4444" className="flex-shrink-0 mt-0.5" />
+                <div className="flex-1">
+                  <p className="text-sm text-error">{error}</p>
+                  {error.includes('limit') && (
+                    <Button
+                      variant="default"
+                      size="sm"
+                      onClick={() => navigate('/subscription-plans')}
+                      className="mt-2"
                     >
-                      Check your OpenAI billing
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                      </svg>
-                    </a>
+                      View Premium Plans
+                    </Button>
                   )}
                 </div>
               </div>
             </div>
           )}
 
+          {/* Bento Grid Layout */}
           <div className="grid lg:grid-cols-3 gap-6 lg:gap-8">
+            {/* Main Input Column */}
             <div className="lg:col-span-2 space-y-6">
-              <ReflectionInput
-                onSubmit={handleReflectionSubmit}
-                disabled={isSubmitting || (!isPremium && remainingReflections === 0)}
-                remainingReflections={remainingReflections}
-                isPremium={isPremium}
-              />
+              {/* Reflection Input Card */}
+              <div className="bento-item">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center">
+                    <Icon name="Feather" size={24} color="#FFD700" />
+                  </div>
+                  <div>
+                    <h2 className="font-heading font-semibold text-xl text-foreground">
+                      What's on your heart today?
+                    </h2>
+                    <p className="text-sm text-muted-foreground">
+                      Share your thoughts, struggles, or questions
+                    </p>
+                  </div>
+                </div>
 
-              <DailyReflectionCard
-                reflection={mockTodayReflection}
-                onListen={handleListen}
-                onSave={handleSave}
-              />
+                <form onSubmit={handleReflectionSubmit}>
+                  <textarea
+                    value={userInput}
+                    onChange={(e) => setUserInput(e.target.value)}
+                    placeholder="I'm feeling anxious about my future and need guidance..."
+                    rows={4}
+                    className="w-full p-4 rounded-xl bg-input border border-border text-foreground placeholder:text-muted-foreground resize-none focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
+                    disabled={isSubmitting}
+                  />
 
-              <RecentReflections
-                reflections={mockRecentReflections}
-                onViewAll={() => navigate('/reflection-history')}
-              />
+                  <div className="flex items-center justify-between mt-4">
+                    <p className="text-xs text-muted-foreground">
+                      Your reflection is private and encrypted
+                    </p>
+                    <Button
+                      type="submit"
+                      variant="default"
+                      disabled={isSubmitting || !userInput.trim()}
+                      className="gold-glow"
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <div className="w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin mr-2" />
+                          Receiving Light...
+                        </>
+                      ) : (
+                        <>
+                          <Icon name="Sparkles" size={18} className="mr-2" />
+                          Receive Guidance
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </form>
+              </div>
+
+              {/* Recent Reflections */}
+              <div className="bento-item">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center">
+                      <Icon name="Gem" size={20} color="#FFD700" />
+                    </div>
+                    <h3 className="font-heading font-semibold text-lg text-foreground">
+                      Recent Gold
+                    </h3>
+                  </div>
+                  <button
+                    onClick={() => navigate('/history')}
+                    className="text-sm text-primary hover:underline flex items-center gap-1"
+                  >
+                    View All
+                    <Icon name="ArrowRight" size={14} />
+                  </button>
+                </div>
+
+                {recentReflections.length > 0 ? (
+                  <div className="space-y-3">
+                    {recentReflections.slice(0, 3).map((reflection) => (
+                      <button
+                        key={reflection.id}
+                        onClick={() => navigate('/reflection-response', { state: { reflectionData: reflection } })}
+                        className="w-full text-left p-4 rounded-lg bg-muted hover:bg-muted/80 transition-colors"
+                      >
+                        <p className="text-sm text-foreground line-clamp-2 mb-2">
+                          {reflection.user_input}
+                        </p>
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <Icon name="Calendar" size={12} />
+                          {new Date(reflection.created_at).toLocaleDateString()}
+                          {reflection.is_saved && (
+                            <span className="flex items-center gap-1 text-primary">
+                              <Icon name="Bookmark" size={12} />
+                              Saved
+                            </span>
+                          )}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <Icon name="Inbox" size={40} color="#94A3B8" className="mx-auto mb-3" />
+                    <p className="text-muted-foreground">No reflections yet</p>
+                    <p className="text-sm text-muted-foreground">
+                      Start by sharing what's on your heart above
+                    </p>
+                  </div>
+                )}
+              </div>
             </div>
 
+            {/* Sidebar Column */}
             <div className="space-y-6">
-              <UsageIndicator
-                isPremium={isPremium}
-                dailyCount={mockUser?.dailyUsageCount}
-                maxDaily={mockUser?.maxDailyUsage}
-                subscriptionEndDate={mockUser?.subscriptionEndDate}
-              />
+              {/* Usage Card */}
+              <div className="bento-item">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center">
+                    {isPremium ? (
+                      <Icon name="Crown" size={20} color="#FFD700" />
+                    ) : (
+                      <Icon name="Sparkles" size={20} color="#FFD700" />
+                    )}
+                  </div>
+                  <div>
+                    <h3 className="font-heading font-semibold text-foreground">
+                      {isPremium ? 'Premium Member' : 'Daily Light'}
+                    </h3>
+                    <p className="text-xs text-muted-foreground">
+                      {isPremium ? 'Unlimited guidance' : 'Free tier'}
+                    </p>
+                  </div>
+                </div>
 
-              <QuickActions isPremium={isPremium} />
+                {!isPremium && (
+                  <>
+                    <div className="mb-4">
+                      <div className="flex justify-between text-sm mb-2">
+                        <span className="text-muted-foreground">Reflections today</span>
+                        <span className="text-foreground font-medium">
+                          {usage.used} / {usage.limit}
+                        </span>
+                      </div>
+                      <div className="h-2 bg-muted rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-primary rounded-full transition-all duration-500"
+                          style={{ width: `${(usage.used / usage.limit) * 100}%` }}
+                        />
+                      </div>
+                    </div>
+                    <Button
+                      variant="default"
+                      fullWidth
+                      onClick={() => navigate('/subscription-plans')}
+                      className="gold-glow"
+                    >
+                      <Icon name="Crown" size={16} className="mr-2" />
+                      Upgrade to Premium
+                    </Button>
+                    <p className="text-xs text-center text-muted-foreground mt-2">
+                      7-day free trial • $9.99/mo
+                    </p>
+                  </>
+                )}
 
-              {isPremium && <PremiumFeatures />}
+                {isPremium && (
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2 text-sm text-foreground">
+                      <Icon name="Check" size={14} color="#10B981" />
+                      20 daily reflections
+                    </div>
+                    <div className="flex items-center gap-2 text-sm text-foreground">
+                      <Icon name="Check" size={14} color="#10B981" />
+                      Full 7-part pipeline
+                    </div>
+                    <div className="flex items-center gap-2 text-sm text-foreground">
+                      <Icon name="Check" size={14} color="#10B981" />
+                      Field Notes journaling
+                    </div>
+                    {user?.subscription_end_date && (
+                      <p className="text-xs text-muted-foreground mt-2 pt-2 border-t border-border">
+                        Renews: {new Date(user.subscription_end_date).toLocaleDateString()}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
 
-              <div className="bg-card rounded-2xl shadow-gentle border border-border p-6">
-                <div className="flex items-start gap-3 mb-4">
-                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                    <svg className="w-5 h-5" fill="var(--color-primary)" viewBox="0 0 24 24">
-                      <path d="M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z"/>
-                    </svg>
+              {/* Quick Actions */}
+              <div className="bento-item">
+                <h3 className="font-heading font-semibold text-foreground mb-4">
+                  Quick Actions
+                </h3>
+                <div className="space-y-2">
+                  <button
+                    onClick={() => navigate('/history')}
+                    className="w-full flex items-center gap-3 p-3 rounded-lg bg-muted hover:bg-muted/80 transition-colors"
+                  >
+                    <Icon name="Gem" size={18} color="#FFD700" />
+                    <span className="text-sm text-foreground">My Gold Mine</span>
+                  </button>
+                  <button
+                    onClick={() => navigate('/account-settings')}
+                    className="w-full flex items-center gap-3 p-3 rounded-lg bg-muted hover:bg-muted/80 transition-colors"
+                  >
+                    <Icon name="Settings" size={18} color="#94A3B8" />
+                    <span className="text-sm text-foreground">Account Settings</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Privacy Card */}
+              <div className="bento-item">
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-success/20 flex items-center justify-center flex-shrink-0">
+                    <Icon name="Shield" size={20} color="#10B981" />
                   </div>
                   <div>
                     <h3 className="font-heading font-semibold text-foreground mb-1">
                       Your Privacy Matters
                     </h3>
                     <p className="text-sm text-muted-foreground leading-relaxed">
-                      Your reflections are private and secure. We use industry-standard encryption to protect your personal information.
+                      Your reflections are private and encrypted. We never share your personal information.
                     </p>
                   </div>
                 </div>
@@ -236,6 +396,15 @@ const MainDashboard = () => {
           </div>
         </div>
       </main>
+
+      {/* Footer */}
+      <footer className="border-t border-border py-6">
+        <div className="container mx-auto px-4">
+          <p className="text-center text-sm text-muted-foreground">
+            © 2026 Go Outdoors, LLC. Lumiveta: Light for your path.
+          </p>
+        </div>
+      </footer>
     </div>
   );
 };
