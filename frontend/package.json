@@ -1,0 +1,7 @@
+{
+  "name": "lumiveta-frontend",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "cd /app && yarn start"
+  }
+}
