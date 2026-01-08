@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../../components/Header';
 import CrisisOverlay from '../../components/CrisisOverlay';
+import LanternLoader from '../../components/LanternLoader';
 import Icon from '../../components/AppIcon';
 import Button from '../../components/ui/Button';
 import { useAuth } from '../../context/AuthContext';
