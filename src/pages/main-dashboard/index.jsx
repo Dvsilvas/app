@@ -103,6 +103,29 @@ const MainDashboard = () => {
   const usage = user?.usage || { used: 0, limit: 3, remaining: 3 };
   const firstName = user?.name?.split(' ')?.[0] || 'Friend';
 
+  // Show full-screen lantern loader when submitting
+  if (isSubmitting) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <main className="container mx-auto px-4 pt-24 pb-16">
+          <div className="max-w-2xl mx-auto">
+            <div className="bento-item flex flex-col items-center justify-center py-16">
+              <LanternLoader 
+                message="Receiving your light..." 
+                size="large" 
+              />
+              <p className="text-sm text-muted-foreground mt-6 text-center max-w-md">
+                We're preparing scripture-grounded guidance just for you. 
+                This may take a moment...
+              </p>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <Header />
