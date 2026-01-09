@@ -199,8 +199,24 @@ async def get_setting(key: str) -> Any:
     setting = await db.settings.find_one({"key": key})
     return setting["value"] if setting else None
 
-async def check_user_limit(user_id: str, is_premium: bool) -> dict:
-    """Check if user has remaining generations for today"""
+async def check_user_limit(user_id: str, is_premium: bool, is_admin: bool = False) -> dict:
+    """Check if user has remaining generations for today. Admins get unlimited."""
+    
+    # ADMINS GET UNLIMITED GENERATIONS FOR TESTING
+    if is_admin:
+        today_start = datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
+        count = await db.reflections.count_documents({
+            "user_id": user_id,
+            "created_at": {"$gte": today_start}
+        })
+        return {
+            "used": count,
+            "limit": 999999,  # Unlimited for admins
+            "remaining": 999999,
+            "can_generate": True,
+            "is_admin": True
+        }
+    
     today_start = datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
     
     # Count today's generations
