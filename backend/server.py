@@ -651,7 +651,7 @@ async def generate_reflection(
     await db.reflections.insert_one(reflection)
     
     # Get updated usage
-    new_usage = await check_user_limit(current_user.user_id, is_premium)
+    new_usage = await check_user_limit(current_user.user_id, is_premium, is_admin)
     
     return {
         "id": reflection_id,
