@@ -413,7 +413,7 @@ async def get_me(current_user: TokenData = Depends(get_current_user)):
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     
-    usage = await check_user_limit(user["id"], user.get("subscription_status") == "premium")
+    usage = await check_user_limit(user["id"], user.get("subscription_status") == "premium", user.get("is_admin", False))
     
     return {
         "id": user["id"],
