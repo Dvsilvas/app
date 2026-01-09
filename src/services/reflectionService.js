@@ -30,6 +30,7 @@ export const generateReflectionResponse = async (userInput) => {
   return JSON.parse(response.choices[0].message.content);
 };
 
+
 export default generateReflectionResponse;
 
 
