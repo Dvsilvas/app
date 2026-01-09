@@ -9,6 +9,7 @@ import json
 from datetime import datetime, timedelta
 from typing import Optional, List, Dict, Any
 from contextlib import asynccontextmanager
+from urllib.parse import urlparse
 
 from fastapi import FastAPI, HTTPException, Depends, Request, Header, Body
 from fastapi.middleware.cors import CORSMiddleware
@@ -23,6 +24,10 @@ load_dotenv()
 
 # ============== Configuration ==============
 MONGO_URL = os.environ.get("MONGO_URL", "mongodb://localhost:27017/lumiveta")
+# Extract database name from MONGO_URL for deployment compatibility
+parsed_mongo_url = urlparse(MONGO_URL)
+DB_NAME = parsed_mongo_url.path.lstrip('/').split('?')[0] or 'lumiveta'
+
 JWT_SECRET = os.environ.get("JWT_SECRET", "lumiveta_secret_key")
 JWT_ALGORITHM = os.environ.get("JWT_ALGORITHM", "HS256")
 JWT_EXPIRATION_HOURS = int(os.environ.get("JWT_EXPIRATION_HOURS", "24"))
