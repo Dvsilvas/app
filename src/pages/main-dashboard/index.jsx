@@ -211,18 +211,28 @@ const MainDashboard = () => {
                 </div>
 
                 <form onSubmit={handleReflectionSubmit}>
-                  <textarea
-                    value={userInput}
-                    onChange={(e) => setUserInput(e.target.value)}
-                    placeholder="I'm feeling anxious about my future and need guidance..."
-                    rows={4}
-                    className="w-full p-4 rounded-xl bg-input border border-border text-foreground placeholder:text-muted-foreground resize-none focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
-                    disabled={isSubmitting}
-                  />
+                  <div className="relative">
+                    <textarea
+                      value={userInput}
+                      onChange={(e) => setUserInput(e.target.value)}
+                      placeholder="I'm feeling anxious about my future and need guidance..."
+                      rows={4}
+                      className="w-full p-4 pr-14 rounded-xl bg-input border border-border text-foreground placeholder:text-muted-foreground resize-none focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
+                      disabled={isSubmitting}
+                    />
+                    {/* Voice Input Button */}
+                    <div className="absolute right-3 top-3">
+                      <VoiceInput
+                        onTranscript={(text) => setUserInput(prev => prev + ' ' + text)}
+                        disabled={isSubmitting}
+                      />
+                    </div>
+                  </div>
 
                   <div className="flex items-center justify-between mt-4">
-                    <p className="text-xs text-muted-foreground">
-                      Your reflection is private and encrypted
+                    <p className="text-xs text-muted-foreground flex items-center gap-2">
+                      <Icon name="Mic" size={12} />
+                      Voice input available
                     </p>
                     <Button
                       type="submit"
