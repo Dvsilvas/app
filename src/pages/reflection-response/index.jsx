@@ -283,13 +283,21 @@ const ReflectionResponse = () => {
                       <label className="text-sm font-medium text-foreground">
                         {prompt}
                       </label>
-                      <textarea
-                        value={fieldNotes[`prompt_${index}`] || ''}
-                        onChange={(e) => handleFieldNoteChange(index, e.target.value)}
-                        placeholder="Write your thoughts here..."
-                        rows={3}
-                        className="w-full p-3 rounded-lg bg-input border border-border text-foreground placeholder:text-muted-foreground resize-none focus:outline-none focus:ring-2 focus:ring-primary/50"
-                      />
+                      <div className="relative">
+                        <textarea
+                          value={fieldNotes[`prompt_${index}`] || ''}
+                          onChange={(e) => handleFieldNoteChange(index, e.target.value)}
+                          placeholder="Write or speak your thoughts..."
+                          rows={3}
+                          className="w-full p-3 pr-12 rounded-lg bg-input border border-border text-foreground placeholder:text-muted-foreground resize-none focus:outline-none focus:ring-2 focus:ring-primary/50"
+                        />
+                        {/* Voice Input for Journaling */}
+                        <div className="absolute right-2 top-2">
+                          <VoiceInput
+                            onTranscript={(text) => handleFieldNoteChange(index, (fieldNotes[`prompt_${index}`] || '') + ' ' + text)}
+                          />
+                        </div>
+                      </div>
                     </div>
                   ))}
                 </div>
