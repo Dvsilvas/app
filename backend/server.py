@@ -595,9 +595,10 @@ async def generate_reflection(
         raise HTTPException(status_code=404, detail="User not found")
     
     is_premium = user.get("subscription_status") == "premium"
+    is_admin = user.get("is_admin", False)
     
-    # Check usage limit
-    usage = await check_user_limit(current_user.user_id, is_premium)
+    # Check usage limit - ADMINS GET UNLIMITED
+    usage = await check_user_limit(current_user.user_id, is_premium, is_admin)
     if not usage["can_generate"]:
         raise HTTPException(
             status_code=429,
