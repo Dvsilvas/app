@@ -30,14 +30,22 @@ const ReflectionResponse = () => {
     
     // Handle both direct response and stored reflection format
     const responseData = data.response || data;
+    
+    // field_notes prompts come from the LLM response (array of strings)
+    // user's journal entries are stored in a separate object
+    const journalPrompts = responseData.field_notes || [];
+    const userJournalEntries = (typeof data.field_notes === 'object' && !Array.isArray(data.field_notes)) 
+      ? data.field_notes 
+      : {};
+    
     setReflectionData({
       id: data.id,
       userInput: data.user_input || data.userInput,
       ...responseData,
-      is_saved: data.is_saved,
-      field_notes: data.field_notes || {}
+      field_notes: Array.isArray(journalPrompts) ? journalPrompts : [],
+      is_saved: data.is_saved
     });
-    setFieldNotes(data.field_notes || {});
+    setFieldNotes(userJournalEntries);
     setIsSaved(data.is_saved || false);
   }, [location, navigate]);
 
