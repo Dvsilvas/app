@@ -318,8 +318,8 @@ async def login(credentials: UserLogin):
                 {"$set": {"subscription_status": "free"}}
             )
     
-    # Get usage info
-    usage = await check_user_limit(user["id"], subscription_status == "premium")
+    # Get usage info - admins get unlimited
+    usage = await check_user_limit(user["id"], subscription_status == "premium", user.get("is_admin", False))
     
     # Check first login
     first_login = not user.get("first_login_shown", False)
