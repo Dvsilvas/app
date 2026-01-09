@@ -97,3 +97,44 @@ Fully customizable settings:
 
 ## Footer
 "© 2026 Go Outdoors, LLC. Lumiveta: Light for your path."
+
+---
+
+## Changelog
+
+### January 9, 2026
+**Bug Fix: "Something went wrong" error on reflection response page**
+- **Issue**: `reflectionData.field_notes?.map is not a function` error
+- **Root Cause**: `field_notes` from LLM response is an array of strings (journal prompts), but was being incorrectly treated as an object in the useEffect hook
+- **Fix**: Updated `/app/src/pages/reflection-response/index.jsx` (lines 24-41) to properly distinguish between:
+  - `field_notes` as an array of journal prompts from the LLM response
+  - User's journal entries stored as an object
+- **Result**: Reflection generation and viewing history now works correctly
+
+**Testing Results (iteration_1.json):**
+- Backend: 100% (20/20 tests passed)
+- Frontend: 100% (all features tested successfully)
+- All 7-part response pipeline working
+- History page with delete functionality working
+- Voice input button visible and interactive
+
+## Implemented Features
+- ✅ Full-stack React/FastAPI/MongoDB architecture
+- ✅ User authentication (register, login, password reset)
+- ✅ Admin role management with whitelist
+- ✅ 7-part scripture-grounded response pipeline
+- ✅ My Gold Mine (reflection history) with search, filter, delete
+- ✅ Admin Command Center UI
+- ✅ Unlimited generations for admin users
+- ✅ Voice input component (Web Speech API)
+- ✅ Intro animation and lantern loader
+- ✅ Crisis keyword detection (988/911 trigger)
+
+## Mocked/Pending Features
+- ⚠️ **LLM Response**: Returns fallback response when no API key configured
+- ⏳ **Stripe Integration**: Checkout flow not yet implemented
+- ⏳ **Swappable AI Logic**: Backend hardcoded to OpenAI fallback
+- ⏳ **Forgot Password Email**: Requires Resend API key configuration
+- ⏳ **Delete My Account**: Backend endpoint exists, frontend button not wired
+- ⏳ **Web Push Notifications**: Not implemented
+- ⏳ **Daily Veta Email**: Not implemented
