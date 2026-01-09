@@ -46,7 +46,7 @@ db = None
 async def lifespan(app: FastAPI):
     global db_client, db
     db_client = AsyncIOMotorClient(MONGO_URL)
-    db = db_client.lumiveta
+    db = db_client[DB_NAME]  # Use dynamic database name for deployment compatibility
     
     # Initialize admin emails if not exists
     await initialize_admins()
