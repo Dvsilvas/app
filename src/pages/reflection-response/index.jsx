@@ -4,6 +4,7 @@ import { Helmet } from 'react-helmet';
 import { motion, AnimatePresence } from 'framer-motion';
 import Header from '../../components/Header';
 import CrisisOverlay from '../../components/CrisisOverlay';
+import VoiceInput from '../../components/VoiceInput';
 import Icon from '../../components/AppIcon';
 import Button from '../../components/ui/Button';
 import api from '../../services/api';
